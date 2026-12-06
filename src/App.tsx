@@ -1,0 +1,17 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState, type ReactElement } from 'react';
+
+import { RecipesApp } from './components/recipes-app';
+
+export function App(): ReactElement {
+  const [queryClient] = useState(() => new QueryClient());
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <main className="page">
+        <h1>Recipes</h1>
+        <RecipesApp />
+      </main>
+    </QueryClientProvider>
+  );
+}
