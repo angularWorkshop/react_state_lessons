@@ -16,7 +16,7 @@ export interface ApiError {
 }
 
 // TODO: the server sends snake_case rows in an envelope, with padded names and soft-deleted rows.
-// Turn them into the Member[] the UI expects: see "Правила поведения" in the theory.
+// Turn them into the Member[] the UI expects: see "Behaviour rules" in the task.
 export function toMembers(response: MembersResponse): Member[] {
   return response.data.map((row) => ({ id: row.id, name: row.full_name, role: row.role, active: row.is_active }));
 }
