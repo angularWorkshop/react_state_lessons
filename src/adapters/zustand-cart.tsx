@@ -1,5 +1,5 @@
 // TODO: finish the Zustand adapter.
-// - Implement setQty, remove, applyPromo, removePromo and clear next to `add` (rules: src/cart/contract.tsx, theory).
+// - Implement setQty, remove, applyPromo, removePromo and clear next to `add` (rules: src/cart/contract.tsx and the task).
 //   A call that changes nothing must return the same state object, so nobody is notified.
 // - The hooks below work, but subscribe too widely. Narrow every one of them:
 //   a quantity change must not re-render other rows or the id list, a promo error must not re-render the summary,
