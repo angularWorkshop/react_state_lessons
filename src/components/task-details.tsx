@@ -3,7 +3,7 @@ import { useState, type FormEvent, type ReactElement } from 'react';
 import { useGetTaskQuery, useUpdateTaskMutation } from '../services/tasks-api';
 
 // TODO: after the task is deleted the panel keeps showing it, and the rename form
-// loses the draft when the server rejects it. See "Правила поведения" in the theory.
+// loses the draft when the server rejects it. See "Behaviour rules" in the task.
 
 export function TaskDetails({ id }: { id: number }): ReactElement {
   const { data: task, error } = useGetTaskQuery(id);
