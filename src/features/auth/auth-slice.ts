@@ -7,7 +7,7 @@ export interface AuthState {
 
 const initialState: AuthState = { accessToken: null, refreshToken: null };
 
-// TODO: check the two reducers below against "Правила поведения" in the theory.
+// TODO: check the two reducers below against "Behaviour rules" in the task.
 
 export const authSlice = createSlice({
   name: 'auth',
