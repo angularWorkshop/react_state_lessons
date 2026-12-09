@@ -10,7 +10,7 @@ interface BookListProps {
 
 // TODO: finish the list. The hook already returns everything you need:
 // currentData, isLoading, isFetching, isError, error, refetch.
-// The exact texts are listed in the theory, section "Правила поведения".
+// The exact texts are listed in the task, under "What the interface needs".
 
 export function BookList({ genre, onSelect }: BookListProps): ReactElement {
   const { data: books, isLoading } = useGetBooksQuery(genre);
