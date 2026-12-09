@@ -1,4 +1,4 @@
-// TODO: the app works, but the React Profiler lights up like a Christmas tree:
+// TODO: the app works, but it re-renders far more than it should:
 // a new message, a theme switch or a keystroke re-renders components that show none of it.
 // Find out why with the render counters and fix this file, src/state/search.tsx and src/App.tsx.
 // Keep the exported hooks and their return types: components and tests rely on them.
