@@ -1,5 +1,5 @@
 // TODO: подпишись на свой дочерний актор через useSelector и покажи все состояния загрузки
-// с кнопками Cancel / Retry / Remove (тексты — в теории).
+// с кнопками Cancel / Retry / Remove (тексты — в задании).
 import type { ReactElement } from 'react';
 
 import type { UploadEntry } from '../machines/uploads-machine';
