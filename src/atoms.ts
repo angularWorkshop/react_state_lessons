@@ -4,7 +4,7 @@ import { atom } from 'jotai';
 //   - fahrenheitAtom reads Celsius and converts, and writing Fahrenheit converts back into celsiusAtom;
 //   - saveReadingAtom and clearReadingsAtom are write-only action atoms (read argument is null);
 //   - averageAtom and rangeAtom are read-only derived atoms (null for an empty list).
-// The rules are in theory.md, "Правила поведения".
+// The rules are in the task, under "Behaviour rules".
 
 export const celsiusAtom = atom(20);
 
