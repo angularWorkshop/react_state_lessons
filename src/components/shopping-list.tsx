@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { useDeleteItemMutation, useGetItemsQuery, useToggleItemMutation } from '../services/shopping-api';
 
 // TODO: a failed toggle or delete is silently ignored.
-// Tell the user which item could not be updated or deleted (texts are in the theory).
+// Tell the user which item could not be updated or deleted (the texts are in the task).
 
 export function ShoppingList({ listId }: { listId: string }): ReactElement {
   const { data: items, isLoading } = useGetItemsQuery(listId);
