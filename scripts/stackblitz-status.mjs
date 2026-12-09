@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { readdirSync, watch } from 'node:fs';
+import { readdirSync, readFileSync, watch } from 'node:fs';
 import process from 'node:process';
 
 const COLORS = {
@@ -11,25 +11,15 @@ const COLORS = {
   cyan: '\x1b[36m',
 };
 
-// Watch every file under src/ and tests/ plus the project config files.
-// The list is collected on start, so it never goes stale between lessons.
+// Everything under these directories is watched, including files and folders created later.
 const WATCH_ROOTS = ['src', 'tests'];
-const WATCH_FILES = ['README.md', 'package.json', 'tsconfig.json', 'tsconfig.app.json', 'vite.config.ts'];
+const WATCH_FILES = ['package.json', 'tsconfig.json', 'tsconfig.app.json', 'vite.config.ts'];
+const IGNORED_NAMES = new Set(['node_modules', 'dist', 'coverage', '__snapshots__']);
 
-function collectFiles(dir) {
-  let entries = [];
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  return entries.flatMap((entry) => {
-    const path = `${dir}/${entry.name}`;
-    return entry.isDirectory() ? collectFiles(path) : [path];
-  });
-}
-
-const WATCH_TARGETS = [...WATCH_ROOTS.flatMap(collectFiles), ...WATCH_FILES];
+// Wait for a save to settle before running the checks.
+const SETTLE_MS = 200;
+// fs.watch is only a fast path: file events may be missing in StackBlitz, the poll always works.
+const POLL_MS = 2000;
 
 const NODE_RUNTIME = process.execPath;
 
@@ -37,6 +27,9 @@ let runNumber = 0;
 let isRunning = false;
 let rerunRequested = false;
 let debounceTimer = null;
+let scanTimer = null;
+let snapshot = new Map();
+const watchers = new Map();
 
 function colorize(color, text) {
   return `${COLORS[color]}${text}${COLORS.reset}`;
@@ -70,6 +63,10 @@ function runCommand(label, command, args) {
 
     child.stderr.on('data', (chunk) => {
       output += chunk.toString();
+    });
+
+    child.on('error', (error) => {
+      resolve({ code: 1, label, output: String(error) });
     });
 
     child.on('close', (code) => {
@@ -146,23 +143,106 @@ function scheduleChecks(reason) {
   debounceTimer = setTimeout(() => {
     debounceTimer = null;
     void executeChecks(reason);
-  }, 150);
+  }, SETTLE_MS);
 }
 
-function watchTarget(target) {
+function isIgnored(name) {
+  return IGNORED_NAMES.has(name) || name.startsWith('.') || name.endsWith('~');
+}
+
+// Adds every directory and file under `dir` to the given collections.
+function collect(dir, dirs, files) {
+  let entries;
   try {
-    watch(target, () => {
-      scheduleChecks(`change in ${target}`);
-    });
+    entries = readdirSync(dir, { withFileTypes: true });
   } catch {
-    // Ignore missing optional targets.
+    return;
+  }
+  dirs.push(dir);
+  for (const entry of entries) {
+    if (isIgnored(entry.name)) continue;
+    const path = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) collect(path, dirs, files);
+    else files.push(path);
   }
 }
 
-for (const target of WATCH_TARGETS) {
-  watchTarget(target);
+// Files are compared by content: a save without changes or a repeated event never starts a run.
+function takeSnapshot(files) {
+  const next = new Map();
+  for (const file of files) {
+    try {
+      next.set(file, readFileSync(file, 'latin1'));
+    } catch (error) {
+      // A locked file is not a deleted one: keep what we know about it.
+      if (error.code !== 'ENOENT' && snapshot.has(file)) next.set(file, snapshot.get(file));
+    }
+  }
+  return next;
+}
+
+function describeChanges(previous, next) {
+  const changes = [];
+  for (const [file, content] of next) {
+    if (!previous.has(file)) changes.push(`new file ${file}`);
+    else if (previous.get(file) !== content) changes.push(`change in ${file}`);
+  }
+  for (const file of previous.keys()) {
+    if (!next.has(file)) changes.push(`${file} deleted`);
+  }
+  return changes.join(', ');
+}
+
+function closeWatcher(dir) {
+  watchers.get(dir)?.close();
+  watchers.delete(dir);
+}
+
+// Recursive fs.watch is not available everywhere, so every directory gets its own watcher.
+function watchDirectories(dirs) {
+  for (const dir of watchers.keys()) {
+    if (!dirs.includes(dir)) closeWatcher(dir);
+  }
+  for (const dir of dirs) {
+    if (watchers.has(dir)) continue;
+    try {
+      const watcher = watch(dir, scheduleScan);
+      watcher.on('error', () => closeWatcher(dir));
+      watchers.set(dir, watcher);
+    } catch {
+      // The poll below picks the changes up.
+    }
+  }
+}
+
+function scan() {
+  try {
+    const dirs = [];
+    const files = [...WATCH_FILES];
+    for (const root of WATCH_ROOTS) collect(root, dirs, files);
+
+    const previous = snapshot;
+    snapshot = takeSnapshot(files);
+    watchDirectories(dirs);
+    return describeChanges(previous, snapshot);
+  } catch (error) {
+    console.log(colorize('dim', `File watching: ${error.message}`));
+    return '';
+  }
+}
+
+function checkForChanges() {
+  const changes = scan();
+  if (changes) scheduleChecks(changes);
+}
+
+function scheduleScan() {
+  clearTimeout(scanTimer);
+  scanTimer = setTimeout(checkForChanges, 50);
 }
 
 console.log(colorize('cyan', 'StackBlitz status runner started.'));
-console.log(colorize('dim', `Watching ${WATCH_TARGETS.join(', ')}`));
+console.log(colorize('dim', `Watching ${[...WATCH_ROOTS, ...WATCH_FILES].join(', ')}`));
+scan();
+setInterval(checkForChanges, POLL_MS);
 void executeChecks('initial run');

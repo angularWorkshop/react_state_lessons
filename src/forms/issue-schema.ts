@@ -1,6 +1,6 @@
 // TODO: validate and normalize the edit form.
 // Title: trimmed, 3–80 characters. Assignee: trimmed, lowercased, empty means null, otherwise a valid email.
-// Error messages are listed in the theory.
+// Error messages are listed in the task.
 import { z } from 'zod';
 
 export const issueSchema = z.object({
