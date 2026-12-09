@@ -9,7 +9,7 @@ export function assertNever(value: unknown): never {
   throw new Error(`Unknown action: ${String(value)}`);
 }
 
-// TODO: finish the reducer. Rules for every action are listed in theory.md.
+// TODO: finish the reducer. The rules for every action are in the task, under "Behaviour rules".
 // When an action changes nothing, return the same `state` object.
 export function playlistReducer(state: PlaylistState, action: PlaylistAction): PlaylistState {
   switch (action.type) {
