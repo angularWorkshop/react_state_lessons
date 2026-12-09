@@ -18,7 +18,7 @@ export type LensAction<Value> = SetStateAction<Value> | typeof RESET;
 
 // A "lens": a read-write derived atom focused on one part of profileAtom.
 // TODO: implement the write part. It gets a value, an updater function or RESET
-// (RESET means "the value of this part in INITIAL_PROFILE"). Rules are in theory.md.
+// (RESET means "the value of this part in INITIAL_PROFILE"). The rules are in the task, under "Behaviour rules".
 export function lensAtom<Value>(
   view: (profile: Profile) => Value,
   update: (profile: Profile, value: Value) => Profile,
