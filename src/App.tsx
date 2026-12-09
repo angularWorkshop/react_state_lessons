@@ -3,6 +3,9 @@ import { Provider } from 'react-redux';
 
 import { makeStore } from './app/store';
 import { SearchPage } from './features/search/search-page';
+import { installDemoBackend } from './server/repos-backend';
+
+if (import.meta.env.MODE !== 'test') installDemoBackend();
 
 export function App(): ReactElement {
   const [store] = useState(makeStore);
