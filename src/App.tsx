@@ -3,6 +3,9 @@ import { useState, type FormEvent, type ReactElement } from 'react';
 import { apiFetch, authHeaders } from './api/client';
 import { useAppStore } from './store/app-store';
 import { selectCartCount } from './store/cart-slice';
+import { installDemoBackend } from './server/orders-backend';
+
+if (import.meta.env.MODE !== 'test') installDemoBackend();
 
 const PRODUCTS = ['keyboard', 'mouse', 'monitor'];
 
